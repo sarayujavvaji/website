@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Donation Platform</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .login { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .form { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); width: 400px; }
+        .input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; }
+        .btn { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .btn:hover { background: #0056b3; }
+        .navbar { background: #333; color: white; padding: 15px 20px; display: flex; justify-content: space-between; }
+        .dashboard { background: white; margin: 20px 0; padding: 20px; border-radius: 10px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; }
+        .card { border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin: 10px 0; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin: 20px 0; }
+        .stat { background: #f8f9fa; padding: 20px; text-align: center; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, createContext, useContext } = React;
+
+        const AuthContext = createContext();
+        const useAuth = () => useContext(AuthContext);
+
+        const Login = ({ onLogin }) => {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [userType, setUserType] = useState('donor');
+
+            return (
+                <div className="login">
+                    <div className="form">
+                        <h2>Donation Platform Login</h2>
+                        <input className="input" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
+                        <input className="input" type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} />
+                        <select className="input" value={userType} onChange={e => setUserType(e.target.value)}>
+                            <option value="admin">Admin</option>
+                            <option value="donor">Donor</option>
+                            <option value="recipient">Recipient</option>
+                            <option value="logistics">Logistics</option>
+                        </select>
+                        <button className="btn" onClick={() => onLogin(userType)}>Login</button>
+                    </div>
+                </div>
+            );
+        };
+
+        const AdminDashboard = () => {
+            const [drives, setDrives] = useState([]);
+            const [form, setForm] = useState({ title: '', type: '', location: '', target: '', date: '' });
+
+            const addDrive = () => {
+                setDrives([...drives, { ...form, id: Date.now() }]);
+                setForm({ title: '', type: '', location: '', target: '', date: '' });
+            };
+
+            return (
+                <div className="container">
+                    <div className="stats">
+                        <div className="stat"><h3>$45,230</h3><p>Total Donations</p></div>
+                        <div className="stat"><h3>{drives.length}</h3><p>Active Drives</p></div>
+                        <div className="stat"><h3>1,247</h3><p>Users</p></div>
+                        <div className="stat"><h3>3,456</h3><p>Items Delivered</p></div>
+                    </div>
+                    <div className="dashboard">
+                        <h2>Create Donation Drive</h2>
+                        <div className="grid">
+                            <input className="input" placeholder="Drive Title" value={form.title} onChange={e => setForm({...form, title: e.target.value})} />
+                            <select className="input" value={form.type} onChange={e => setForm({...form, type: e.target.value})}>
+                                <option value="">Emergency Type</option>
+                                <option value="flood">Flood</option>
+                                <option value="earthquake">Earthquake</option>
+                                <option value="hurricane">Hurricane</option>
+                                <option value="fire">Fire</option>
+                            </select>
+                            <input className="input" placeholder="Location" value={form.location} onChange={e => setForm({...form, location: e.target.value})} />
+                            <input className="input" placeholder="Target Amount" value={form.target} onChange={e => setForm({...form, target: e.target.value})} />
+                            <input className="input" type="date" value={form.date} onChange={e => setForm({...form, date: e.target.value})} />
+                            <button className="btn" onClick={addDrive}>Create Drive</button>
+                        </div>
+                    </div>
+                    <div className="dashboard">
+                        <h2>Active Drives</h2>
+                        {drives.map(drive => (
+                            <div key={drive.id} className="card">
+                                <h3>{drive.title}</h3>
+                                <p>Type: {drive.type} | Location: {drive.location} | Target: ${drive.target}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const DonorDashboard = () => {
+            const [donations, setDonations] = useState([]);
+            const [form, setForm] = useState({ item: '', category: '', quantity: '', condition: '', address: '', phone: '' });
+
+            const addDonation = () => {
+                setDonations([...donations, { ...form, id: Date.now(), status: 'Pending' }]);
+                setForm({ item: '', category: '', quantity: '', condition: '', address: '', phone: '' });
+            };
+
+            return (
+                <div className="container">
+                    <div className="stats">
+                        <div className="stat"><h3>{donations.length}</h3><p>Total Donations</p></div>
+                        <div className="stat"><h3>{donations.reduce((s,d) => s + +d.quantity, 0)}</h3><p>Items</p></div>
+                        <div className="stat"><h3>{donations.filter(d => d.status === 'Pending').length}</h3><p>Pending</p></div>
+                    </div>
+                    <div className="dashboard">
+                        <h2>Donate Items</h2>
+                        <div className="grid">
+                            <input className="input" placeholder="Item Name" value={form.item} onChange={e => setForm({...form, item: e.target.value})} />
+                            <select className="input" value={form.category} onChange={e => setForm({...form, category: e.target.value})}>
+                                <option value="">Category</option>
+                                <option value="food">Food</option>
+                                <option value="clothing">Clothing</option>
+                                <option value="medical">Medical</option>
+                                <option value="shelter">Shelter</option>
+                            </select>
+                            <input className="input" placeholder="Quantity" value={form.quantity} onChange={e => setForm({...form, quantity: e.target.value})} />
+                            <select className="input" value={form.condition} onChange={e => setForm({...form, condition: e.target.value})}>
+                                <option value="">Condition</option>
+                                <option value="new">New</option>
+                                <option value="good">Good</option>
+                                <option value="fair">Fair</option>
+                            </select>
+                            <input className="input" placeholder="Pickup Address" value={form.address} onChange={e => setForm({...form, address: e.target.value})} />
+                            <input className="input" placeholder="Phone" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} />
+                            <button className="btn" onClick={addDonation}>Add Donation</button>
+                        </div>
+                    </div>
+                    <div className="dashboard">
+                        <h2>My Donations</h2>
+                        {donations.map(donation => (
+                            <div key={donation.id} className="card">
+                                <h3>{donation.item}</h3>
+                                <p>Category: {donation.category} | Qty: {donation.quantity} | Status: {donation.status}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const RecipientDashboard = () => {
+            const [requests, setRequests] = useState([]);
+            const [form, setForm] = useState({ item: '', category: '', quantity: '', urgency: '', reason: '', address: '', phone: '', family: '' });
+
+            const addRequest = () => {
+                setRequests([...requests, { ...form, id: Date.now(), status: 'Pending' }]);
+                setForm({ item: '', category: '', quantity: '', urgency: '', reason: '', address: '', phone: '', family: '' });
+            };
+
+            return (
+                <div className="container">
+                    <div className="stats">
+                        <div className="stat"><h3>{requests.length}</h3><p>Total Requests</p></div>
+                        <div className="stat"><h3>{requests.filter(r => r.status === 'Fulfilled').length}</h3><p>Fulfilled</p></div>
+                        <div className="stat"><h3>{requests.filter(r => r.status === 'Pending').length}</h3><p>Pending</p></div>
+                    </div>
+                    <div className="dashboard">
+                        <h2>Request Items</h2>
+                        <div className="grid">
+                            <input className="input" placeholder="Item Name" value={form.item} onChange={e => setForm({...form, item: e.target.value})} />
+                            <select className="input" value={form.category} onChange={e => setForm({...form, category: e.target.value})}>
+                                <option value="">Category</option>
+                                <option value="food">Food</option>
+                                <option value="clothing">Clothing</option>
+                                <option value="medical">Medical</option>
+                                <option value="shelter">Shelter</option>
+                            </select>
+                            <input className="input" placeholder="Quantity" value={form.quantity} onChange={e => setForm({...form, quantity: e.target.value})} />
+                            <select className="input" value={form.urgency} onChange={e => setForm({...form, urgency: e.target.value})}>
+                                <option value="">Urgency</option>
+                                <option value="critical">Critical</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                            <input className="input" placeholder="Reason" value={form.reason} onChange={e => setForm({...form, reason: e.target.value})} />
+                            <input className="input" placeholder="Delivery Address" value={form.address} onChange={e => setForm({...form, address: e.target.value})} />
+                            <input className="input" placeholder="Phone" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} />
+                            <input className="input" placeholder="Family Size" value={form.family} onChange={e => setForm({...form, family: e.target.value})} />
+                            <button className="btn" onClick={addRequest}>Submit Request</button>
+                        </div>
+                    </div>
+                    <div className="dashboard">
+                        <h2>My Requests</h2>
+                        {requests.map(request => (
+                            <div key={request.id} className="card">
+                                <h3>{request.item}</h3>
+                                <p>Urgency: {request.urgency} | Qty: {request.quantity} | Status: {request.status}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const LogisticsDashboard = () => {
+            const [deliveries, setDeliveries] = useState([
+                { id: 1, item: 'Food Packages', status: 'Pending', priority: 'High' },
+                { id: 2, item: 'Blankets', status: 'Transit', priority: 'Medium' }
+            ]);
+            const [form, setForm] = useState({ driver: '', vehicle: '', route: '', capacity: '' });
+
+            const updateStatus = (id, status) => {
+                setDeliveries(deliveries.map(d => d.id === id ? {...d, status} : d));
+            };
+
+            return (
+                <div className="container">
+                    <div className="stats">
+                        <div className="stat"><h3>{deliveries.filter(d => d.status === 'Pending').length}</h3><p>Pending</p></div>
+                        <div className="stat"><h3>{deliveries.filter(d => d.status === 'Transit').length}</h3><p>In Transit</p></div>
+                        <div className="stat"><h3>{deliveries.filter(d => d.status === 'Delivered').length}</h3><p>Delivered</p></div>
+                        <div className="stat"><h3>225</h3><p>Inventory</p></div>
+                    </div>
+                    <div className="dashboard">
+                        <h2>Plan Route</h2>
+                        <div className="grid">
+                            <input className="input" placeholder="Driver Name" value={form.driver} onChange={e => setForm({...form, driver: e.target.value})} />
+                            <select className="input" value={form.vehicle} onChange={e => setForm({...form, vehicle: e.target.value})}>
+                                <option value="">Vehicle</option>
+                                <option value="van">Van</option>
+                                <option value="truck">Truck</option>
+                                <option value="bike">Motorcycle</option>
+                            </select>
+                            <input className="input" placeholder="Route Points" value={form.route} onChange={e => setForm({...form, route: e.target.value})} />
+                            <input className="input" placeholder="Capacity (kg)" value={form.capacity} onChange={e => setForm({...form, capacity: e.target.value})} />
+                            <button className="btn">Plan Route</button>
+                        </div>
+                    </div>
+                    <div className="dashboard">
+                        <h2>Active Deliveries</h2>
+                        {deliveries.map(delivery => (
+                            <div key={delivery.id} className="card">
+                                <h3>{delivery.item}</h3>
+                                <p>Priority: {delivery.priority} | Status: {delivery.status}</p>
+                                <button onClick={() => updateStatus(delivery.id, 'Pending')}>Pending</button>
+                                <button onClick={() => updateStatus(delivery.id, 'Transit')}>Transit</button>
+                                <button onClick={() => updateStatus(delivery.id, 'Delivered')}>Delivered</button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [user, setUser] = useState(null);
+            const [userType, setUserType] = useState('');
+
+            const login = (type) => {
+                setUser({ email: 'user@example.com' });
+                setUserType(type);
+            };
+
+            const logout = () => {
+                setUser(null);
+                setUserType('');
+            };
+
+            if (!user) {
+                return <Login onLogin={login} />;
+            }
+
+            return (
+                <AuthContext.Provider value={{ user, userType, logout }}>
+                    <div className="navbar">
+                        <h2>Donation Platform</h2>
+                        <div>
+                            <span>{userType}: {user.email}</span>
+                            <button onClick={logout} style={{marginLeft: '10px'}}>Logout</button>
+                        </div>
+                    </div>
+                    {userType === 'admin' && <AdminDashboard />}
+                    {userType === 'donor' && <DonorDashboard />}
+                    {userType === 'recipient' && <RecipientDashboard />}
+                    {userType === 'logistics' && <LogisticsDashboard />}
+                </AuthContext.Provider>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

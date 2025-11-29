@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh}
+.greeting{background:linear-gradient(135deg,#ff9a9e 0%,#fecfef 50%,#fecfef 100%);height:100vh;display:flex;align-items:center;justify-content:center;color:#333;text-align:center}
+.greeting-content{background:rgba(255,255,255,0.9);padding:50px;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,0.1)}
+.login-bg{background:linear-gradient(135deg,#a8edea 0%,#fed6e3 100%);min-height:100vh}
+.admin-bg{background:linear-gradient(135deg,#ffecd2 0%,#fcb69f 100%);min-height:100vh}
+.donor-bg{background:linear-gradient(135deg,#a8edea 0%,#fed6e3 100%);min-height:100vh}
+.recipient-bg{background:linear-gradient(135deg,#fad0c4 0%,#ffd1ff 100%);min-height:100vh}
+.logistics-bg{background:linear-gradient(135deg,#ffecd2 0%,#fcb69f 100%);min-height:100vh}
+.container{max-width:1200px;margin:20px auto;padding:20px}
+.form{background:rgba(255,255,255,0.95);padding:25px;border-radius:15px;margin:15px 0;box-shadow:0 10px 30px rgba(0,0,0,0.1)}
+.input{width:100%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:8px;font-size:14px}
+.btn{padding:12px 25px;background:linear-gradient(45deg,#667eea,#764ba2);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:bold;transition:all 0.3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(0,0,0,0.3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:15px}
+.card{border:none;padding:20px;margin:15px 0;border-radius:15px;background:rgba(255,255,255,0.9);box-shadow:0 5px 20px rgba(0,0,0,0.1)}
+.nav{background:rgba(255,255,255,0.95);color:#333;padding:20px;display:flex;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin:25px 0}
+.stat{background:rgba(255,255,255,0.9);padding:25px;text-align:center;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1)}
+.category-icon{width:80px;height:80px;margin:10px auto;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 5px 15px rgba(0,0,0,0.2)}
+.food-icon{background:linear-gradient(45deg,#ff9a9e,#fecfef)}
+.clothing-icon{background:linear-gradient(45deg,#a8edea,#fed6e3)}
+.medical-icon{background:linear-gradient(45deg,#fad0c4,#ffd1ff)}
+.shelter-icon{background:linear-gradient(45deg,#ffecd2,#fcb69f)}
+.admin-icon{background:linear-gradient(45deg,#667eea,#764ba2)}
+.donor-icon{background:linear-gradient(45deg,#ff9a9e,#fecfef)}
+.recipient-icon{background:linear-gradient(45deg,#fad0c4,#ffd1ff)}
+.logistics-icon{background:linear-gradient(45deg,#ffecd2,#fcb69f)}
+.importance-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin:30px 0}
+.importance-card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.1);transition:transform 0.3s}
+.importance-card:hover{transform:translateY(-5px)}
+.importance-img{width:100%;height:200px;background-size:cover;background-position:center;position:relative}
+.importance-content{padding:20px;text-align:center}
+.banking-section{background:linear-gradient(45deg,#667eea,#764ba2);color:white;padding:30px;border-radius:15px;margin:20px 0}
+.bank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:20px}
+.bank-card{background:rgba(255,255,255,0.1);padding:20px;border-radius:10px;backdrop-filter:blur(10px)}
+.nav-menu{display:flex;gap:20px;align-items:center}
+.nav-btn{background:linear-gradient(45deg,#667eea,#764ba2);color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer}
+.user-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;margin-right:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+let currentUser = null;
+let userType = '';
+let donations = [];
+let requests = [];
+let drives = [];
+let currentPage = 'greeting';
+let selectedCategory = '';
+
+function render() {
+    const app = document.getElementById('app');
+    if (currentPage === 'greeting') {
+        app.innerHTML = `
+            <div class="greeting">
+                <div class="greeting-content">
+                    <h1 style="font-size:4rem;margin-bottom:20px;color:#667eea">🤝 Donation Platform</h1>
+                    <p style="font-size:1.5rem;margin-bottom:30px;color:#666">Connecting Hearts, Changing Lives</p>
+                    <p style="font-size:1.2rem;margin-bottom:40px;color:#888">Help those in need during emergencies and natural disasters</p>
+                    <button class="btn" onclick="currentPage='login';render()" style="font-size:1.2rem;padding:15px 40px">Get Started</button>
+                </div>
+            </div>`;
+    } else if (!currentUser) {
+        app.innerHTML = `
+            <div class="login-bg">
+                <div style="display:flex;justify-content:center;align-items:center;height:100vh">
+                    <div class="form" style="width:450px">
+                        <div style="text-align:center;margin-bottom:30px">
+                            <h2 style="color:#333;font-size:2rem">🔐 Login</h2>
+                            <p style="color:#666">Access your donation dashboard</p>
+                        </div>
+                        <input class="input" id="email" placeholder="📧 Email Address">
+                        <input class="input" type="password" id="password" placeholder="🔒 Password">
+                        <select class="input" id="userType">
+                            <option value="admin">👨💼 Admin</option>
+                            <option value="donor">🎁 Donor</option>
+                            <option value="recipient">🙏 Recipient</option>
+                            <option value="logistics">🚚 Logistics</option>
+                        </select>
+                        <button class="btn" onclick="login()" style="width:100%;margin-top:20px">Login</button>
+                        <button onclick="currentPage='greeting';render()" style="background:none;border:none;color:#667eea;margin-top:15px;cursor:pointer">← Back to Home</button>
+                    </div>
+                </div>
+            </div>`;
+    } else {
+        const bgClass = userType === 'admin' ? 'admin-bg' : userType === 'donor' ? 'donor-bg' : userType === 'recipient' ? 'recipient-bg' : 'logistics-bg';
+        const userIcon = userType === 'admin' ? '👨💼' : userType === 'donor' ? '🎁' : userType === 'recipient' ? '🙏' : '🚚';
+        app.innerHTML = `
+            <div class="${bgClass}">
+                <div class="nav">
+                    <h2 style="color:#667eea">🤝 Donation Platform</h2>
+                    <div class="nav-menu">
+                        <button class="nav-btn" onclick="currentPage='dashboard';render()">Dashboard</button>
+                        <button class="nav-btn" onclick="currentPage='banking';render()">💳 Banking</button>
+                        <div style="display:flex;align-items:center">
+                            <div class="user-avatar ${userType}-icon">${userIcon}</div>
+                            <span>${userType}: ${currentUser}</span>
+                        </div>
+                        <button class="nav-btn" onclick="logout()">Logout</button>
+                    </div>
+                </div>
+                <div class="container">
+                    ${currentPage === 'banking' ? getBankingPage() : getDashboard()}
+                </div>
+            </div>`;
+    }
+}
+
+function getDashboard() {
+    if (userType === 'admin') return getAdminDashboard();
+    if (userType === 'donor') return getDonorDashboard();
+    if (userType === 'recipient') return getRecipientDashboard();
+    if (userType === 'logistics') return getLogisticsDashboard();
+}
+
+function getImportanceGallery() {
+    return `
+        <div class="form">
+            <h2 style="color:#667eea;text-align:center;margin-bottom:30px">🌟 Why Donations Matter</h2>
+            <div class="importance-gallery">
+                <div class="importance-card">
+                    <div class="importance-img" style="background:linear-gradient(45deg,#ff9a9e,#fecfef);display:flex;align-items:center;justify-content:center;font-size:60px">🍎</div>
+                    <div class="importance-content">
+                        <h3>Food Security</h3>
+                        <p>Every donation helps feed families in need during emergencies</p>
+                    </div>
+                </div>
+                <div class="importance-card">
+                    <div class="importance-img" style="background:linear-gradient(45deg,#a8edea,#fed6e3);display:flex;align-items:center;justify-content:center;font-size:60px">🏠</div>
+                    <div class="importance-content">
+                        <h3>Shelter & Warmth</h3>
+                        <p>Providing safe shelter and warmth to displaced families</p>
+                    </div>
+                </div>
+                <div class="importance-card">
+                    <div class="importance-img" style="background:linear-gradient(45deg,#fad0c4,#ffd1ff);display:flex;align-items:center;justify-content:center;font-size:60px">🏥</div>
+                    <div class="importance-content">
+                        <h3>Medical Care</h3>
+                        <p>Life-saving medical supplies and healthcare access</p>
+                    </div>
+                </div>
+                <div class="importance-card">
+                    <div class="importance-img" style="background:linear-gradient(45deg,#ffecd2,#fcb69f);display:flex;align-items:center;justify-content:center;font-size:60px">📚</div>
+                    <div class="importance-content">
+                        <h3>Education</h3>
+                        <p>Ensuring children continue learning even in crisis</p>
+                    </div>
+                </div>
+                <div class="importance-card">
+                    <div class="importance-img" style="background:linear-gradient(45deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:60px">❤️</div>
+                    <div class="importance-content">
+                        <h3>Hope & Community</h3>
+                        <p>Building stronger communities through compassion</p>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+}
+
+function getBankingPage() {
+    return `
+        <div class="banking-section">
+            <h2 style="text-align:center;margin-bottom:30px">💳 Banking & Payment Details</h2>
+            <div class="bank-grid">
+                <div class="bank-card">
+                    <h3>🏦 Bank Transfer</h3>
+                    <p><strong>Bank:</strong> Donation Trust Bank</p>
+                    <p><strong>Account:</strong> 1234567890</p>
+                    <p><strong>IFSC:</strong> DTB0001234</p>
+                    <p><strong>Swift:</strong> DTBINUS33</p>
+                </div>
+                <div class="bank-card">
+                    <h3>💳 Credit/Debit Card</h3>
+                    <p><strong>Visa:</strong> ✅ Accepted</p>
+                    <p><strong>Mastercard:</strong> ✅ Accepted</p>
+                    <p><strong>Amex:</strong> ✅ Accepted</p>
+                    <p><strong>Security:</strong> 256-bit SSL</p>
+                </div>
+                <div class="bank-card">
+                    <h3>📱 Digital Wallets</h3>
+                    <p><strong>PayPal:</strong> donations@platform.org</p>
+                    <p><strong>Google Pay:</strong> ✅ Available</p>
+                    <p><strong>Apple Pay:</strong> ✅ Available</p>
+                    <p><strong>Venmo:</strong> @DonationPlatform</p>
+                </div>
+                <div class="bank-card">
+                    <h3>🪙 Cryptocurrency</h3>
+                    <p><strong>Bitcoin:</strong> 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa</p>
+                    <p><strong>Ethereum:</strong> 0x742d35Cc6634C0532925a3b8D</p>
+                    <p><strong>USDC:</strong> ✅ Accepted</p>
+                    <p><strong>Litecoin:</strong> ✅ Accepted</p>
+                </div>
+            </div>
+        </div>
+        <div class="form">
+            <h2 style="color:#667eea">💰 Make a Donation</h2>
+            <div class="grid">
+                <input class="input" id="donorName" placeholder="👤 Full Name">
+                <input class="input" id="donorEmail" placeholder="📧 Email Address">
+                <input class="input" id="donorPhone" placeholder="📞 Phone Number">
+                <select class="input" id="donationAmount">
+                    <option value="">💵 Select Amount</option>
+                    <option value="25">$25 - Basic Support</option>
+                    <option value="50">$50 - Family Meal</option>
+                    <option value="100">$100 - Emergency Kit</option>
+                    <option value="250">$250 - Medical Supplies</option>
+                    <option value="500">$500 - Shelter Materials</option>
+                    <option value="custom">💰 Custom Amount</option>
+                </select>
+                <input class="input" id="customAmount" placeholder="💰 Custom Amount ($)" style="display:none">
+                <select class="input" id="paymentMethod">
+                    <option value="">💳 Payment Method</option>
+                    <option value="card">💳 Credit/Debit Card</option>
+                    <option value="bank">🏦 Bank Transfer</option>
+                    <option value="paypal">📱 PayPal</option>
+                    <option value="crypto">🪙 Cryptocurrency</option>
+                </select>
+                <input class="input" id="cardNumber" placeholder="💳 Card Number">
+                <input class="input" id="expiryDate" placeholder="📅 MM/YY">
+                <input class="input" id="cvv" placeholder="🔒 CVV">
+                <textarea class="input" id="donationMessage" placeholder="💌 Message (Optional)" rows="2"></textarea>
+            </div>
+            <button class="btn" onclick="processDonation()" style="width:100%;margin-top:20px">💖 Donate Now</button>
+        </div>`;
+}
+
+function getAdminDashboard() {
+    return `
+        <div class="stats">
+            <div class="stat"><h3 style="color:#e74c3c">$45,230</h3><p>💰 Total Donations</p></div>
+            <div class="stat"><h3 style="color:#3498db">${drives.length}</h3><p>🎯 Active Drives</p></div>
+            <div class="stat"><h3 style="color:#9b59b6">1,247</h3><p>👥 Users</p></div>
+            <div class="stat"><h3 style="color:#e67e22">3,456</h3><p>📦 Items</p></div>
+        </div>
+        ${getImportanceGallery()}
+        <div class="form">
+            <h2 style="color:#667eea">🚨 Create Emergency Drive</h2>
+            <div style="text-align:center;margin:20px 0">
+                <div class="category-icon admin-icon">👨💼</div>
+            </div>
+            <div class="grid">
+                <input class="input" id="driveTitle" placeholder="📝 Drive Title">
+                <select class="input" id="emergencyType">
+                    <option value="">🌊 Emergency Type</option>
+                    <option value="flood">🌊 Flood Relief</option>
+                    <option value="earthquake">🏔️ Earthquake Aid</option>
+                    <option value="hurricane">🌪️ Hurricane Support</option>
+                    <option value="fire">🔥 Fire Emergency</option>
+                </select>
+                <input class="input" id="location" placeholder="📍 Location">
+                <input class="input" id="target" placeholder="💵 Target Amount">
+            </div>
+            <button class="btn" onclick="createDrive()">🚀 Launch Drive</button>
+        </div>`;
+}
+
+function getDonorDashboard() {
+    return `
+        <div class="stats">
+            <div class="stat"><h3 style="color:#27ae60">${donations.length}</h3><p>🎁 My Donations</p></div>
+            <div class="stat"><h3 style="color:#3498db">${donations.reduce((s,d) => s + +d.quantity, 0)}</h3><p>📦 Total Items</p></div>
+            <div class="stat"><h3 style="color:#f39c12">${donations.filter(d => d.status === 'Pending').length}</h3><p>⏳ Pending</p></div>
+        </div>
+        ${getImportanceGallery()}
+        <div class="form">
+            <h2 style="color:#667eea">🎁 Donate Items</h2>
+            <p style="text-align:center;color:#666;margin-bottom:20px">Click on a category below to see detailed donation form</p>
+            <div style="display:flex;justify-content:center;gap:30px;margin:20px 0">
+                <div class="category-icon food-icon" onclick="selectCategory('food')" style="cursor:pointer">🍎</div>
+                <div class="category-icon clothing-icon" onclick="selectCategory('clothing')" style="cursor:pointer">👕</div>
+                <div class="category-icon medical-icon" onclick="selectCategory('medical')" style="cursor:pointer">🏥</div>
+                <div class="category-icon shelter-icon" onclick="selectCategory('shelter')" style="cursor:pointer">🏠</div>
+            </div>
+            ${getCategoryForm()}
+        </div>`;
+}
+
+function getRecipientDashboard() {
+    return `
+        <div class="stats">
+            <div class="stat"><h3 style="color:#e74c3c">${requests.length}</h3><p>🙏 My Requests</p></div>
+            <div class="stat"><h3 style="color:#27ae60">${requests.filter(r => r.status === 'Fulfilled').length}</h3><p>✅ Fulfilled</p></div>
+            <div class="stat"><h3 style="color:#f39c12">${requests.filter(r => r.status === 'Pending').length}</h3><p>⏳ Pending</p></div>
+        </div>
+        ${getImportanceGallery()}
+        <div class="form">
+            <h2 style="color:#667eea">🙏 Request Items</h2>
+            <p style="text-align:center;color:#666;margin-bottom:20px">Click on a category below to see detailed request form</p>
+            <div style="display:flex;justify-content:center;gap:30px;margin:20px 0">
+                <div class="category-icon food-icon" onclick="selectCategory('food')" style="cursor:pointer">🍎</div>
+                <div class="category-icon clothing-icon" onclick="selectCategory('clothing')" style="cursor:pointer">👕</div>
+                <div class="category-icon medical-icon" onclick="selectCategory('medical')" style="cursor:pointer">🏥</div>
+                <div class="category-icon shelter-icon" onclick="selectCategory('shelter')" style="cursor:pointer">🏠</div>
+            </div>
+            ${getCategoryForm()}
+        </div>`;
+}
+
+function getLogisticsDashboard() {
+    return `
+        <div class="stats">
+            <div class="stat"><h3 style="color:#f39c12">5</h3><p>⏳ Pending</p></div>
+            <div class="stat"><h3 style="color:#3498db">3</h3><p>🚛 In Transit</p></div>
+            <div class="stat"><h3 style="color:#27ae60">12</h3><p>✅ Delivered</p></div>
+            <div class="stat"><h3 style="color:#9b59b6">225</h3><p>📦 Inventory</p></div>
+        </div>
+        ${getImportanceGallery()}
+        <div class="form">
+            <h2 style="color:#667eea">🚛 Plan Route</h2>
+            <div style="text-align:center;margin:20px 0">
+                <div class="category-icon logistics-icon">🚚</div>
+            </div>
+            <div class="grid">
+                <input class="input" id="driver" placeholder="👨💼 Driver Name">
+                <select class="input" id="vehicle">
+                    <option value="">🚗 Vehicle</option>
+                    <option value="van">🚐 Van</option>
+                    <option value="truck">🚛 Truck</option>
+                </select>
+                <input class="input" id="route" placeholder="📍 Route">
+                <input class="input" id="capacity" placeholder="⚖️ Capacity">
+            </div>
+            <button class="btn" onclick="planRoute()">🚀 Plan Route</button>
+        </div>`;
+}
+
+function login() {
+    currentUser = document.getElementById('email').value;
+    userType = document.getElementById('userType').value;
+    currentPage = 'dashboard';
+    render();
+}
+
+function logout() {
+    currentUser = null;
+    userType = '';
+    currentPage = 'greeting';
+    render();
+}
+
+function createDrive() {
+    drives.push({
+        title: document.getElementById('driveTitle').value,
+        type: document.getElementById('emergencyType').value,
+        location: document.getElementById('location').value,
+        target: document.getElementById('target').value
+    });
+    render();
+}
+
+function addDonation() {
+    donations.push({
+        item: document.getElementById('itemName').value,
+        category: document.getElementById('category').value,
+        quantity: document.getElementById('quantity').value,
+        status: 'Pending'
+    });
+    render();
+}
+
+function addRequest() {
+    requests.push({
+        item: document.getElementById('reqItem').value,
+        category: document.getElementById('reqCategory').value,
+        quantity: document.getElementById('reqQuantity').value,
+        status: 'Pending'
+    });
+    render();
+}
+
+function planRoute() {
+    alert('🚀 Route planned successfully!');
+}
+
+function processDonation() {
+    alert('💖 Thank you for your donation!');
+}
+
+function selectCategory(category) {
+    selectedCategory = category;
+    render();
+}
+
+function getCategoryForm() {
+    if (!selectedCategory) return '';
+    
+    const categoryData = {
+        food: {
+            icon: '🍎',
+            title: 'Food Donation Details',
+            fields: [
+                {id: 'foodType', placeholder: '🥘 Food Type (Rice, Vegetables, etc.)', type: 'input'},
+                {id: 'expiryDate', placeholder: '📅 Expiry Date', type: 'date'},
+                {id: 'quantity', placeholder: '📊 Quantity (kg/packets)', type: 'input'},
+                {id: 'storage', placeholder: '❄️ Storage Requirements', type: 'select', options: ['Room Temperature', 'Refrigerated', 'Frozen']},
+                {id: 'allergens', placeholder: '⚠️ Allergen Information', type: 'input'},
+                {id: 'location', placeholder: '📍 Current Location', type: 'input'},
+                {id: 'pickupTime', placeholder: '⏰ Preferred Pickup Time', type: 'datetime-local'}
+            ]
+        },
+        clothing: {
+            icon: '👕',
+            title: 'Clothing Donation Details',
+            fields: [
+                {id: 'clothingType', placeholder: '👔 Clothing Type', type: 'select', options: ['Shirts', 'Pants', 'Jackets', 'Shoes', 'Undergarments', 'Accessories']},
+                {id: 'size', placeholder: '📏 Size', type: 'select', options: ['XS', 'S', 'M', 'L', 'XL', 'XXL']},
+                {id: 'gender', placeholder: '👤 Gender', type: 'select', options: ['Men', 'Women', 'Children', 'Unisex']},
+                {id: 'season', placeholder: '🌤️ Season', type: 'select', options: ['Summer', 'Winter', 'All Season']},
+                {id: 'condition', placeholder: '✨ Condition', type: 'select', options: ['New', 'Like New', 'Good', 'Fair']},
+                {id: 'location', placeholder: '📍 Current Location', type: 'input'},
+                {id: 'pickupTime', placeholder: '⏰ Preferred Pickup Time', type: 'datetime-local'}
+            ]
+        },
+        medical: {
+            icon: '🏥',
+            title: 'Medical Supply Details',
+            fields: [
+                {id: 'medicalType', placeholder: '💊 Medical Item Type', type: 'select', options: ['First Aid Supplies', 'Medications', 'Medical Equipment', 'Personal Care']},
+                {id: 'expiryDate', placeholder: '📅 Expiry Date', type: 'date'},
+                {id: 'prescription', placeholder: '📋 Prescription Required?', type: 'select', options: ['Yes', 'No']},
+                {id: 'quantity', placeholder: '📊 Quantity', type: 'input'},
+                {id: 'storage', placeholder: '🌡️ Storage Requirements', type: 'select', options: ['Room Temperature', 'Cool & Dry', 'Refrigerated']},
+                {id: 'location', placeholder: '📍 Current Location', type: 'input'},
+                {id: 'pickupTime', placeholder: '⏰ Preferred Pickup Time', type: 'datetime-local'}
+            ]
+        },
+        shelter: {
+            icon: '🏠',
+            title: 'Shelter Material Details',
+            fields: [
+                {id: 'shelterType', placeholder: '🏠 Shelter Item Type', type: 'select', options: ['Tents', 'Blankets', 'Sleeping Bags', 'Tarps', 'Building Materials']},
+                {id: 'capacity', placeholder: '👥 Capacity (people)', type: 'input'},
+                {id: 'condition', placeholder: '✨ Condition', type: 'select', options: ['New', 'Like New', 'Good', 'Fair']},
+                {id: 'weatherProof', placeholder: '🌧️ Weather Resistant?', type: 'select', options: ['Yes', 'No', 'Partially']},
+                {id: 'size', placeholder: '📐 Dimensions', type: 'input'},
+                {id: 'location', placeholder: '📍 Current Location', type: 'input'},
+                {id: 'pickupTime', placeholder: '⏰ Preferred Pickup Time', type: 'datetime-local'}
+            ]
+        }
+    };
+    
+    const data = categoryData[selectedCategory];
+    if (!data) return '';
+    
+    return `
+        <div class="form" style="border: 3px solid #667eea; background: linear-gradient(45deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1))">
+            <h3 style="color:#667eea; text-align:center; margin-bottom:20px">${data.icon} ${data.title}</h3>
+            <div class="grid">
+                ${data.fields.map(field => {
+                    if (field.type === 'select') {
+                        return `<select class="input" id="${field.id}">
+                            <option value="">${field.placeholder}</option>
+                            ${field.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                        </select>`;
+                    } else {
+                        return `<input class="input" type="${field.type}" id="${field.id}" placeholder="${field.placeholder}">`;
+                    }
+                }).join('')}
+                <button class="btn" onclick="getLocation()" style="background: linear-gradient(45deg, #28a745, #20c997)">📍 Get My Location</button>
+            </div>
+            <button class="btn" onclick="submitCategoryDonation()" style="width:100%; margin-top:20px">${data.icon} Submit ${selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)} Donation</button>
+        </div>`;
+}
+
+function submitCategoryDonation() {
+    const categoryData = {};
+    const inputs = document.querySelectorAll('.form:last-child input, .form:last-child select');
+    inputs.forEach(input => {
+        if (input.value) categoryData[input.id] = input.value;
+    });
+    
+    donations.push({
+        category: selectedCategory,
+        details: categoryData,
+        status: 'Pending',
+        timestamp: new Date().toLocaleString()
+    });
+    
+    selectedCategory = '';
+    alert(`✅ ${selectedCategory} donation submitted successfully!`);
+    render();
+}
+
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            const locationInput = document.getElementById('location');
+            if (locationInput) {
+                locationInput.value = `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`;
+            }
+            alert(`📍 Location captured: ${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+        }, function(error) {
+            alert('❌ Unable to get location. Please enter manually.');
+        });
+    } else {
+        alert('❌ Geolocation not supported. Please enter location manually.');
+    }
+}
+
+document.addEventListener('change', function(e) {
+    if (e.target.id === 'donationAmount') {
+        const customField = document.getElementById('customAmount');
+        if (e.target.value === 'custom') {
+            customField.style.display = 'block';
+        } else {
+            customField.style.display = 'none';
+        }
+    }
+});
+
+render();
+</script>
+</body>
+</html>
